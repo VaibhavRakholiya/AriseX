@@ -1,9 +1,16 @@
 {
-  "_comment": "Maps a FlowBoard project name to the absolute path of its local repo. Used by open-agent-terminal.sh to open one terminal per project an agent has pending work in. Keep in sync with the routing rules in ~/.claude/CLAUDE.md.",
+  "_comment": "Maps a FlowBoard project name to the absolute path of its local repo. Used by open-agent-terminal.sh to open one terminal tab per project an agent has pending work in. Keep in sync with the routing rules in ~/.claude/CLAUDE.md.",
   "AriseX": "/Users/vaibhav/WebProjects/TimeTracker",
   "Big Font": "/Users/vaibhav/Flutter/Projects/font-changer",
   "Crush Test": "/Users/vaibhav/Flutter/Projects/crush-test",
   "Pregnancy Test Checker": "/Users/vaibhav/Flutter/Projects/pregnancy-test",
   "Origami Weapons": "/Users/vaibhav/Flutter/Projects/origami-weapons",
-  "Blower": "/Users/vaibhav/UnityProjects/Blower"
+  "Blower": "/Users/vaibhav/UnityProjects/Blower",
+  "Note To PDF": "/Users/vaibhav/Flutter/Projects/note-to-pdf",
+  "Video Repair": "/Users/vaibhav/Flutter/Projects/video-repair",
+  "21 Couple Questions": "/Users/vaibhav/Flutter/Projects/couple-questions",
+  "Font Dowlader": "/Users/vaibhav/Flutter/Projects/font-downloader",
+  "Diwali Fireworks": "/Users/vaibhav/UnityProjects/Diwali-Crackers",
+  "Nexi - Backend": "/Users/vaibhav/UnityProjects/Nexi/BackEnd",
+  "Video Repais" : "/Users/vaibhav/Flutter/Projects/video-repair"
 }
