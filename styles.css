@@ -3904,6 +3904,18 @@ input.form-control--inline { padding: 5px 10px; }
     line-height: 1.6;
 }
 
+.doc-view {
+    flex: 1;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    line-height: 1.6;
+    cursor: text;
+}
+
+.doc-view a {
+    color: var(--primary);
+}
+
 .chat-log {
     flex: 1;
     overflow-y: auto;

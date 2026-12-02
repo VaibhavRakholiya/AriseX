@@ -28,16 +28,50 @@ const Docs = (() => {
             return;
         }
 
+        const notes = proj.notes || '';
+        container.innerHTML = notes
+            ? `<div class="form-control doc-view" id="docView" tabindex="0">${UI.linkify(notes)}</div>`
+            : `<textarea class="form-control doc-textarea" id="docTextarea"
+                   placeholder="Notes, links, credentials, decisions — anything worth keeping about this project…"></textarea>`;
+
+        bindView(projectId);
+    }
+
+    /** Rendered view (clickable links) by default; clicking anywhere but a link switches to the edit textarea. */
+    function bindView(projectId) {
+        document.getElementById('docView')?.addEventListener('click', (e) => {
+            if (e.target.closest('a')) return;
+            renderEditor(projectId);
+        });
+        bindEditor(projectId);
+    }
+
+    function renderEditor(projectId) {
+        const proj = State.Projects.get(projectId);
+        const container = document.getElementById('docContainer');
+        if (!container || !proj) return;
         container.innerHTML = `
             <textarea class="form-control doc-textarea" id="docTextarea"
                       placeholder="Notes, links, credentials, decisions — anything worth keeping about this project…">${UI.escHtml(proj.notes || '')}</textarea>`;
+        const ta = document.getElementById('docTextarea');
+        ta.focus();
+        bindEditor(projectId);
+    }
 
-        document.getElementById('docTextarea')?.addEventListener('input', (e) => {
+    function bindEditor(projectId) {
+        const ta = document.getElementById('docTextarea');
+        if (!ta) return;
+        ta.addEventListener('input', () => {
             clearTimeout(_saveDebounce);
-            const text = e.target.value;
+            const text = ta.value;
             _saveDebounce = setTimeout(() => {
                 State.Projects.update(projectId, { notes: text });
             }, 500);
+        });
+        ta.addEventListener('blur', () => {
+            clearTimeout(_saveDebounce);
+            State.Projects.update(projectId, { notes: ta.value });
+            render(projectId);
         });
     }
 
