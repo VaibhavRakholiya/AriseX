@@ -16,6 +16,7 @@ const Router = (() => {
         dashboard: 'view-dashboard',
         board:     'view-board',
         chat:      'view-chat',
+        doc:       'view-doc',
         reports:   'view-reports',
         agents:    'view-agents',
         mytasks:   'view-mytasks',
@@ -44,7 +45,7 @@ const Router = (() => {
     function navigate(view, projectId) {
         const v = VIEWS[view] ? view : DEFAULT_VIEW;
 
-        if (v !== 'board' && v !== 'chat') {
+        if (v !== 'board' && v !== 'chat' && v !== 'doc') {
             window.location.hash = `#${v}`;
             return;
         }
@@ -60,7 +61,7 @@ const Router = (() => {
     function activate({ view, projectId }) {
 
         // Never show board/chat without a concrete project (invalid or bookmarked hash)
-        if ((view === 'board' || view === 'chat') && (projectId == null || !Number.isFinite(Number(projectId)))) {
+        if ((view === 'board' || view === 'chat' || view === 'doc') && (projectId == null || !Number.isFinite(Number(projectId)))) {
             window.location.hash = `#${DEFAULT_VIEW}`;
             return;
         }
@@ -89,7 +90,7 @@ const Router = (() => {
         // Highlight project items
         document.querySelectorAll('.project-item[data-project-id]').forEach(el => {
             const pid = parseInt(el.dataset.projectId, 10);
-            const on = (viewName === 'board' || viewName === 'chat') && pid === projectId;
+            const on = (viewName === 'board' || viewName === 'chat' || viewName === 'doc') && pid === projectId;
             el.classList.toggle('active', on);
             if (on) el.setAttribute('aria-current', 'page');
             else    el.removeAttribute('aria-current');
@@ -112,6 +113,9 @@ const Router = (() => {
                 break;
             case 'chat':
                 window.Chat       && Chat.render(projectId);
+                break;
+            case 'doc':
+                window.Docs       && Docs.render(projectId);
                 break;
             case 'reports':
                 window.Reports    && Reports.render();
@@ -136,6 +140,7 @@ const Router = (() => {
             dashboard: 'Dashboard',
             board:     'Tasks',
             chat:      'Chat',
+            doc:       'Doc',
             reports:   'Reports',
             agents:    'Agent Activity',
             mytasks:   'My Tasks',

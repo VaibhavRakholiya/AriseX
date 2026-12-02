@@ -3889,6 +3889,21 @@ input.form-control--inline { padding: 5px 10px; }
     gap: var(--sp-3);
 }
 
+.doc-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0 var(--sp-6) var(--sp-6);
+}
+
+.doc-textarea {
+    flex: 1;
+    resize: none;
+    font-family: inherit;
+    line-height: 1.6;
+}
+
 .chat-log {
     flex: 1;
     overflow-y: auto;

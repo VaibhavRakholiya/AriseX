@@ -218,6 +218,9 @@
                                     <i class="fa-solid fa-list"></i> List
                                 </button>
                             </div>
+                            <button class="btn btn-secondary btn-sm" id="boardDocBtn" title="Project doc">
+                                <i class="fa-solid fa-file-lines"></i> Doc
+                            </button>
                             <button class="btn btn-secondary btn-sm" id="boardChatBtn" title="Project chat">
                                 <i class="fa-solid fa-comments"></i> Chat
                             </button>
@@ -260,6 +263,24 @@
                     </div>
                     <div class="chat-container" id="chatContainer">
                         <!-- Rendered by chat.js -->
+                    </div>
+                </div>
+
+                <!-- ──────────────────────────────────── DOC ── -->
+                <div class="view" id="view-doc">
+                    <div class="view-header">
+                        <div>
+                            <h1 class="view-title" id="docViewTitle">Doc</h1>
+                            <div class="view-subtitle">Project doc</div>
+                        </div>
+                        <div class="view-actions">
+                            <button class="btn btn-secondary btn-sm" id="docBackToBoardBtn">
+                                <i class="fa-solid fa-table-columns"></i> Back to Tasks
+                            </button>
+                        </div>
+                    </div>
+                    <div class="doc-container" id="docContainer">
+                        <!-- Rendered by docs.js -->
                     </div>
                 </div>
 
@@ -665,6 +686,7 @@
     <script src="js/projects.js"></script>
     <script src="js/agents.js"></script>
     <script src="js/chat.js"></script>
+    <script src="js/docs.js"></script>
     <script src="js/speech-to-text.js"></script>
     <script src="js/tasks.js"></script>
     <script src="js/board.js"></script>

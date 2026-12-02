@@ -2387,6 +2387,7 @@ const App = (() => {
         Tasks.init();
         Board.init();
         Chat.init();
+        Docs.init();
         Reports.init();
         Dashboard.init();
         Router.init();
