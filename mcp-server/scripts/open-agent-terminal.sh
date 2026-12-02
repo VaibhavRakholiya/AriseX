@@ -1,14 +1,20 @@
 #!/usr/bin/env bash
 #
-# Opens a new Terminal.app tab running `claude` and immediately feeding it
-# `/start-agent <slug>`, so the chosen FlowBoard agent starts working its
-# queue. If the agent has pending work across multiple projects (e.g. Igris
-# assigned to both "Crush Test" and "Big Font"), one tab is opened per
-# project, each cd'd into that project's repo (mcp-server/scripts/repo-paths.json).
-# Falls back to this repo if none of the agent's projects resolve to a path.
+# Opens a new Terminal.app tab for every enabled FlowBoard agent, running
+# `claude` and feeding it `/loop 10m /start-agent <slug>` so the agent keeps
+# polling its queue on a 10-minute cadence instead of running once and
+# exiting. The loop is meant to keep running even when an agent currently
+# has no tasks or is waiting on a reply — don't cancel it just because a
+# tick comes back idle.
+#
+# If an agent has pending work across multiple projects (e.g. Igris assigned
+# to both "Crush Test" and "Big Font"), one tab is opened per project, each
+# cd'd into that project's repo (mcp-server/scripts/repo-paths.json). Falls
+# back to this repo if none of the agent's projects resolve to a path.
 #
 # Usage: mcp-server/scripts/open-agent-terminal.sh [slug]
-#   With no argument, lists enabled agents and prompts for one.
+#   With no argument, opens a terminal (one per project) for every enabled
+#   agent. With a slug, opens terminals for just that one agent.
 
 set -euo pipefail
 
@@ -28,52 +34,51 @@ fi
 
 SLUG="${1:-}"
 
-if [[ -z "$SLUG" ]]; then
-    echo "Enabled agents:"
-    echo
-    i=0
-    declare -a SLUGS
-    while IFS=$'\t' read -r slug name role status; do
-        i=$((i + 1))
-        SLUGS[$i]="$slug"
-        printf '  %d) %-14s %-20s %-16s [%s]\n' "$i" "$slug" "$name" "$role" "$status"
-    done <<< "$AGENTS_TSV"
-    echo
-    read -rp "Pick an agent [1-$i]: " choice
-
-    if ! [[ "$choice" =~ ^[0-9]+$ ]] || (( choice < 1 || choice > i )); then
-        echo "Invalid choice." >&2
+declare -a SLUGS
+if [[ -n "$SLUG" ]]; then
+    if ! grep -q "^${SLUG}"$'\t' <<< "$AGENTS_TSV"; then
+        echo "No enabled agent with slug \"$SLUG\"." >&2
         exit 1
     fi
-    SLUG="${SLUGS[$choice]}"
+    SLUGS=("$SLUG")
+else
+    while IFS=$'\t' read -r slug name role status; do
+        SLUGS+=("$slug")
+    done <<< "$AGENTS_TSV"
 fi
 
-if ! grep -q "^${SLUG}"$'\t' <<< "$AGENTS_TSV"; then
-    echo "No enabled agent with slug \"$SLUG\"." >&2
-    exit 1
-fi
+open_terminals_for_agent() {
+    local slug="$1"
 
-PROJECTS_TSV="$(node "$REPO_DIR/mcp-server/scripts/list-agent-projects.js" "$SLUG")"
+    local PROJECTS_TSV
+    PROJECTS_TSV="$(node "$REPO_DIR/mcp-server/scripts/list-agent-projects.js" "$slug")"
 
-declare -a REPO_PATHS
-if [[ -n "$PROJECTS_TSV" ]]; then
-    while IFS=$'\t' read -r project_name repo_path; do
-        REPO_PATHS+=("$repo_path")
-    done <<< "$PROJECTS_TSV"
-fi
+    local -a REPO_PATHS=()
+    if [[ -n "$PROJECTS_TSV" ]]; then
+        while IFS=$'\t' read -r project_name repo_path; do
+            REPO_PATHS+=("$repo_path")
+        done <<< "$PROJECTS_TSV"
+    fi
 
-if [[ ${#REPO_PATHS[@]} -eq 0 ]]; then
-    REPO_PATHS=("$REPO_DIR")
-fi
+    if [[ ${#REPO_PATHS[@]} -eq 0 ]]; then
+        REPO_PATHS=("$REPO_DIR")
+    fi
 
-for dir in "${REPO_PATHS[@]}"; do
-    osascript <<EOF
+    local dir
+    for dir in "${REPO_PATHS[@]}"; do
+        osascript <<EOF
 tell application "Terminal"
     activate
     set newTab to do script "cd $(printf '%q' "$dir")"
     delay 3
     do script "claude" in newTab
-    # do script "/start-agent $(printf '%q' "$SLUG")" in newTab
+    delay 5
+    do script "/loop 10m /start-agent $(printf '%q' "$slug")" in newTab
 end tell
 EOF
+    done
+}
+
+for slug in "${SLUGS[@]}"; do
+    open_terminals_for_agent "$slug"
 done
