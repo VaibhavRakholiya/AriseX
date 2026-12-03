@@ -98,13 +98,16 @@ const Chat = (() => {
         try { new Notification(title, options); } catch { /* not supported */ }
     }
 
-    /** Toast + desktop Notification for messages this tab hasn't seen before. */
+    /**
+     * Toast + desktop Notification for messages this tab hasn't seen before.
+     * Returns true when there was anything new to notify about.
+     */
     function notifyNew(prevMessages, nextMessages) {
         const seenIds = new Set(prevMessages.map(m => m.id));
         const me = localStorage.getItem('username') || 'Vaibhav';
         const fresh = nextMessages.filter(m =>
             !seenIds.has(m.id) && !(m.authorType === 'user' && m.author === me));
-        if (!fresh.length) return;
+        if (!fresh.length) return false;
 
         fresh.forEach(m => {
             const proj = State.Projects.get(m.projectId);
@@ -112,9 +115,9 @@ const Chat = (() => {
             UI.toast(m.text, isQuestion ? 'warning' : 'info', proj ? `${proj.name} · ${m.author}` : m.author);
         });
 
-        if (!('Notification' in window)) return;
+        if (!('Notification' in window)) return true;
         if (Notification.permission === 'default') Notification.requestPermission();
-        if (Notification.permission !== 'granted') return;
+        if (Notification.permission !== 'granted') return true;
         fresh.forEach(m => {
             const proj = State.Projects.get(m.projectId);
             const isQuestion = m.authorType === 'question';
@@ -126,13 +129,18 @@ const Chat = (() => {
                 icon: 'icons/icon.png',
             });
         });
+        return true;
     }
 
     async function poll() {
         const prev = State.Chats.getAll().slice();
         const ok = await State.Chats.refresh();
         if (!ok) return;
-        notifyNew(prev, State.Chats.getAll());
+        // A notification means an agent changed something on the board, so pull
+        // the rest of the data too — same effect as Refresh from Cloud (TASK-906).
+        if (notifyNew(prev, State.Chats.getAll())) {
+            document.getElementById('headerRefreshCloudBtn')?.click();
+        }
         if (Router.getCurrent().view === 'chat') render(_currentProjectId);
     }
 
