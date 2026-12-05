@@ -776,8 +776,28 @@ const UI = (() => {
 
             descEl.addEventListener('paste', e => {
                 e.preventDefault();
-                const text = (e.clipboardData || window.clipboardData).getData('text/plain');
-                document.execCommand('insertText', false, text);
+                const data = e.clipboardData || window.clipboardData;
+                const imageFile = clipboardImageFile(data);
+                if (imageFile) {
+                    // The caret is lost while the image is being read, so keep
+                    // the range the same way the insert-image button does.
+                    const sel   = window.getSelection();
+                    const range = sel && sel.rangeCount > 0 ? sel.getRangeAt(0).cloneRange() : null;
+                    Tasks.resizeImageForDescription(imageFile).then(dataUrl => {
+                        descEl.focus();
+                        if (range) {
+                            const s = window.getSelection();
+                            s.removeAllRanges();
+                            s.addRange(range);
+                        }
+                        document.execCommand('insertHTML', false, `<img src="${dataUrl}" alt="">`);
+                        State.Tasks.update(task.id, { description: Tasks.getDescriptionFromElement(descEl) });
+                    }).catch(() => {
+                        toast('Could not read that image', 'error');
+                    });
+                    return;
+                }
+                document.execCommand('insertText', false, data.getData('text/plain'));
             });
 
             Tasks.bindDescriptionTabKey(descEl);
@@ -975,6 +995,21 @@ const UI = (() => {
 
         // Live timer
         if (running) startPanelTimer(task.id);
+    }
+
+    // A pasted screenshot arrives as a file on the clipboard; some browsers
+    // only expose it through `items`, so check both.
+    function clipboardImageFile(data) {
+        if (!data) return null;
+        const fromFiles = Array.from(data.files || []).find(f => f.type.startsWith('image/'));
+        if (fromFiles) return fromFiles;
+        for (const item of Array.from(data.items || [])) {
+            if (item.kind === 'file' && item.type.startsWith('image/')) {
+                const file = item.getAsFile();
+                if (file) return file;
+            }
+        }
+        return null;
     }
 
     async function copyDescriptionToClipboard(descEl) {
