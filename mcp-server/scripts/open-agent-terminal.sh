@@ -25,6 +25,8 @@ if [[ "$(uname)" != "Darwin" ]]; then
     exit 1
 fi
 
+OPENED_WINDOW=""
+
 AGENTS_TSV="$(node "$REPO_DIR/mcp-server/scripts/list-agents.js")"
 
 if [[ -z "$AGENTS_TSV" ]]; then
@@ -66,16 +68,25 @@ open_terminals_for_agent() {
 
     local dir
     for dir in "${REPO_PATHS[@]}"; do
+        # Terminal's AppleScript has no "new tab" command, so later tabs are opened with ⌘T.
+        local open_tab='set newTab to do script ""'
+        if [[ -n "$OPENED_WINDOW" ]]; then
+            open_tab='tell application "System Events" to keystroke "t" using command down
+    delay 1
+    set newTab to selected tab of front window'
+        fi
         osascript <<EOF
 tell application "Terminal"
     activate
-    set newTab to do script "cd $(printf '%q' "$dir")"
+    $open_tab
+    do script "cd $(printf '%q' "$dir")" in newTab
     delay 3
     do script "claude" in newTab
     delay 5
     do script "/loop 10m /start-agent $(printf '%q' "$slug")" in newTab
 end tell
 EOF
+        OPENED_WINDOW=1
     done
 }
 
