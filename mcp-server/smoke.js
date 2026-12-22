@@ -660,6 +660,30 @@ await check('end_session never drops sessionCount below zero', async () => {
     assert.equal((await T.list_agents({})).find(a => a.id === soloAgent.id).live, true);
 });
 
+// ── Terminal watcher ───────────────────────────────────────
+section('watch-agents decisions');
+
+await check('opens, follows and closes terminals at the right time', async () => {
+    const { nextAction } = await import('./scripts/watch-agents.js');
+    const session = { taskId: 1, projectId: 10 };
+    const same = { id: 1, projectId: 10 };
+    const nextHere = { id: 2, projectId: 10 };
+    const nextElsewhere = { id: 3, projectId: 20 };
+    const act = (task, alive, idle, s = session) => nextAction({ session: s, alive, idle, task });
+
+    assert.equal(act(null, false, false, null), 'none');
+    assert.equal(act(same, false, false, null), 'open');
+    assert.equal(act(same, true, false), 'none', 'still working');
+    assert.equal(act(same, true, true), 'none', 'waiting on the user must stay open');
+    assert.equal(act(same, false, false), 'none', 'a terminal the user closed must not reopen');
+    assert.equal(act(null, true, false), 'none', 'must not close mid-turn');
+    assert.equal(act(null, true, true), 'close');
+    assert.equal(act(nextHere, true, false), 'follow');
+    assert.equal(act(nextElsewhere, true, false), 'none');
+    assert.equal(act(nextElsewhere, true, true), 'close');
+    assert.equal(act(nextHere, false, false), 'close');
+});
+
 // ── Cleanup ────────────────────────────────────────────────
 section('cleanup');
 await check('scratch namespace removed', async () => {

@@ -156,6 +156,28 @@ It's macOS-only (drives Terminal.app via `osascript`) and always opens in
 this repo's directory — run it once per agent you want to give its own
 terminal.
 
+## Watching agents in visible terminals
+
+`scripts/watch-agents.js` combines the two above: it polls the board and, for
+each enabled agent with an ongoing (or ready "To Do") task, opens a
+Terminal.app window in that task's repo running `/start-agent <slug>`. When the
+task is finished and Claude's turn has ended, it closes the window.
+
+```bash
+cd mcp-server && npm run watch
+```
+
+- macOS-only. Repos come from `scripts/repo-paths.json`; a project missing
+  there is logged and skipped.
+- If Claude stops to ask you something, the window stays open.
+- If you close a window yourself, that task is not reopened until you restart
+  the watcher. Stopping the watcher leaves open windows alone; the next run
+  adopts them.
+- Sessions use `--permission-mode auto`. Don't run it alongside
+  `npm run daemon`, or both will start the same task.
+- The board database is public (see Security), so anyone who can write to it
+  can give these unattended sessions work.
+
 ## Tools
 
 **Read:** `list_projects`, `list_agents`, `list_tasks`, `get_task`

@@ -9,7 +9,8 @@
   },
   "scripts": {
     "smoke": "node smoke.js",
-    "daemon": "node src/daemon.js"
+    "daemon": "node src/daemon.js",
+    "watch": "node scripts/watch-agents.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0",
